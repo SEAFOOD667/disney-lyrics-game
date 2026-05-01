@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ ทายเพลงดิสนี่ ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --magic-purple: #6B2FA0;
+    --royal-blue: #1A237E;
+    --starlight: #E8D5FF;
+    --midnight: #0D0D2B;
+    --correct: #00E676;
+    --wrong: #FF1744;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--midnight);
+    color: white; min-height: 100vh; overflow-x: hidden; position: relative;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star { position: absolute; background: white; border-radius: 50%; animation: twinkle var(--d, 3s) ease-in-out infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.5)} }
+  .sparkle { position: fixed; pointer-events: none; font-size: 1.2rem; animation: floatUp 6s ease-in infinite; opacity: 0; z-index: 0; }
+  @keyframes floatUp {
+    0%{transform:translateY(100vh) rotate(0deg);opacity:0} 10%{opacity:1}
+    90%{opacity:.5} 100%{transform:translateY(-100px) rotate(360deg);opacity:0}
+  }
+  .wrapper {
+    position: relative; z-index: 1; max-width: 800px;
+    margin: 0 auto; padding: 20px; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header { text-align: center; padding: 30px 0 20px; animation: fadeDown 1s ease both; }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+  .logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem,5vw,3rem); font-weight: 900;
+    background: linear-gradient(135deg,#FFD700,#FFF8DC,#FFD700,#FFA500);
+    background-size: 200% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    animation: shine 3s linear infinite;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,.5));
+  }
+  @keyframes shine { to{background-position:200% center} }
+  .subtitle { font-size:1rem; color:var(--starlight); margin-top:6px; letter-spacing:3px; text-transform:uppercase; opacity:.8; }
+  .score-bar { display:flex; gap:14px; justify-content:center; align-items:center; margin:20px 0; flex-wrap:wrap; }
+  .score-pill {
+    background: linear-gradient(135deg,rgba(107,47,160,.6),rgba(26,35,126,.6));
+    border:1px solid rgba(255,215,0,.3); border-radius:50px;
+    padding:10px 24px; font-weight:800; font-size:1rem;
+    backdrop-filter:blur(10px); display:flex; align-items:center; gap:8px;
+  }
+  .score-num { font-size:1.4rem; color:var(--gold); font-family:'Cinzel Decorative',serif; }
+  .streak-pill {
+    background: linear-gradient(135deg,rgba(255,100,0,.4),rgba(255,50,0,.4));
+    border:1px solid rgba(255,150,0,.4); border-radius:50px;
+    padding:10px 24px; font-weight:800; font-size:1rem;
+    backdrop-filter:blur(10px); display:flex; align-items:center; gap:8px;
+  }
+  .game-card {
+    background: linear-gradient(135deg,rgba(107,47,160,.25),rgba(26,35,126,.25));
+    border:1px solid rgba(255,215,0,.2); border-radius:24px;
+    padding:32px; width:100%; backdrop-filter:blur(20px);
+    box-shadow:0 0 60px rgba(107,47,160,.3),inset 0 1px 0 rgba(255,255,255,.1);
+    animation:cardIn .6s ease both; position:relative; overflow:hidden;
+  }
+  @keyframes cardIn { from{opacity:0;transform:scale(.95) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .card-shimmer {
+    position:absolute; inset:0;
+    background:linear-gradient(105deg,transparent 40%,rgba(255,215,0,.05) 50%,transparent 60%);
+    background-size:200% 100%; animation:shimmer 4s linear infinite; pointer-events:none;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .question-num { font-size:.8rem; text-transform:uppercase; letter-spacing:3px; color:var(--gold); opacity:.7; margin-bottom:16px; }
+  .movie-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(255,215,0,.1); border:1px solid rgba(255,215,0,.3);
+    border-radius:50px; padding:6px 16px; font-size:.85rem; font-weight:700; color:var(--gold); margin-bottom:20px;
+  }
+  .song-blur { filter:blur(5px); cursor:pointer; transition:filter .4s; display:inline-block; }
+  .song-blur.revealed { filter:none; }
+  .hint-tip { font-size:.7rem; color:var(--starlight); opacity:.4; margin-left:4px; }
+  .lyrics-box {
+    background:rgba(0,0,0,.3); border-left:3px solid var(--gold);
+    border-radius:0 12px 12px 0; padding:20px 24px; margin:16px 0 28px;
+    font-size:clamp(1rem,2.5vw,1.2rem); line-height:1.8;
+    font-style:italic; color:#E8E8FF; letter-spacing:.3px; position:relative;
+  }
+  .lyrics-box::before {
+    content:'"'; position:absolute; top:-10px; left:16px;
+    font-size:3rem; color:var(--gold); opacity:.5;
+    font-family:'Cinzel Decorative',serif; line-height:1;
+  }
+  .choices-label { font-size:.8rem; text-transform:uppercase; letter-spacing:2px; color:var(--starlight); opacity:.6; margin-bottom:14px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:500px){ .choices{grid-template-columns:1fr} }
+  .choice-btn {
+    background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.15);
+    border-radius:14px; padding:14px 18px; color:white;
+    font-family:'Nunito',sans-serif; font-size:.95rem; font-weight:700;
+    cursor:pointer; transition:all .25s ease; text-align:left;
+    display:flex; align-items:center; gap:12px;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color:rgba(255,215,0,.5); background:rgba(255,215,0,.1);
+    transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,215,0,.15);
+  }
+  .choice-btn:disabled { cursor:default; }
+  .choice-btn.correct { background:rgba(0,230,118,.15); border-color:var(--correct); animation:correctPulse .5s ease; }
+  .choice-btn.wrong   { background:rgba(255,23,68,.15);  border-color:var(--wrong);   animation:wrongShake .4s ease; }
+  .choice-btn.dimmed  { opacity:.4; }
+  @keyframes correctPulse { 0%{transform:scale(1)} 40%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  @keyframes wrongShake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .choice-key {
+    width:28px; height:28px; border-radius:8px; background:rgba(255,255,255,.1);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.8rem; flex-shrink:0; font-weight:800;
+  }
+  .feedback { display:none; text-align:center; padding:20px 0 0; animation:fadeIn .4s ease; }
+  .feedback.show { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .feedback-text { font-size:1.5rem; font-weight:800; margin-bottom:4px; }
+  .feedback-text.correct-txt { color:var(--correct); }
+  .feedback-text.wrong-txt   { color:var(--wrong); }
+  .feedback-detail { font-size:.9rem; color:var(--starlight); opacity:.7; margin-bottom:20px; }
+  .next-btn {
+    display:none; background:linear-gradient(135deg,#FFD700,#FFA500);
+    color:#1A0A00; border:none; border-radius:50px; padding:14px 40px;
+    font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800;
+    cursor:pointer; margin:0 auto; transition:all .25s ease;
+    letter-spacing:1px; box-shadow:0 4px 20px rgba(255,165,0,.4);
+  }
+  .next-btn.show { display:block; }
+  .next-btn:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(255,165,0,.5); }
+  .progress-info { font-size:.72rem; color:var(--starlight); opacity:.35; text-align:right; margin-bottom:12px; }
+  .particle { position:fixed; pointer-events:none; font-size:1.5rem; animation:burst 1s ease forwards; z-index:100; }
+  @keyframes burst { 0%{transform:translate(0,0) scale(0);opacity:1} 100%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:0} }
+  .results-screen { display:none; text-align:center; padding:20px 0; animation:fadeIn .8s ease; width:100%; }
+  .results-screen.show { display:block; }
+  .trophy { font-size:5rem; animation:trophyBounce 1s ease both; display:block; }
+  @keyframes trophyBounce { 0%{transform:scale(0) rotate(-20deg)} 60%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0)} }
+  .result-title {
+    font-family:'Cinzel Decorative',serif; font-size:clamp(1.5rem,4vw,2.5rem);
+    background:linear-gradient(135deg,#FFD700,#FFA500);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin:16px 0 8px;
+  }
+  .result-score { font-size:2.5rem; font-weight:800; color:white; margin:16px 0 8px; }
+  .result-score span { color:var(--gold); }
+  .result-sub { font-size:1rem; color:var(--gold); opacity:.7; margin-bottom:8px; }
+  .result-msg { font-size:1.1rem; color:var(--starlight); opacity:.8; margin-bottom:30px; line-height:1.6; }
+  .replay-btn {
+    background:linear-gradient(135deg,var(--magic-purple),var(--royal-blue));
+    color:white; border:1.5px solid rgba(255,215,0,.4); border-radius:50px;
+    padding:14px 40px; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800;
+    cursor:pointer; letter-spacing:1px; box-shadow:0 4px 20px rgba(107,47,160,.4); transition:all .25s ease;
+  }
+  .replay-btn:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(107,47,160,.5); }
+  .end-btn {
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2);
+    border-radius:50px; color:white; padding:10px 28px;
+    font-family:'Nunito',sans-serif; font-size:.9rem; font-weight:700;
+    cursor:pointer; margin-top:16px; transition:all .2s;
+  }
+  .end-btn:hover { background:rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="wrapper">
+  <header>
+    <div class="logo">✨ ทายเพลงดิสนี่ ✨</div>
+    <div class="subtitle">Disney Song Quiz</div>
+  </header>
+  <div class="score-bar">
+    <div class="score-pill">⭐ คะแนน <span class="score-num" id="scoreDisplay">0</span></div>
+    <div class="score-pill">🎵 ข้อที่ <span class="score-num" id="qNumDisplay">1</span> / <span class="score-num" id="totalQuestions">-</span></div>
+    <div class="streak-pill">🔥 Streak <span class="score-num" id="streakDisplay">0</span></div>
+  </div>
+  <div class="game-card" id="gameCard">
+    <div class="card-shimmer"></div>
+    <div class="question-num" id="questionNum">คำถามที่ 1</div>
+    <div class="movie-badge" id="movieBadge"></div>
+    <div class="progress-info" id="progressInfo"></div>
+    <div class="lyrics-box" id="lyricsBox"></div>
+    <div class="choices-label">เพลงนี้ชื่ออะไร?</div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback">
+      <div class="feedback-text" id="feedbackText"></div>
+      <div class="feedback-detail" id="feedbackDetail"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">ต่อไป ✨</button>
+  </div>
+  <button class="end-btn" id="endBtn" onclick="showResults()">🏁 จบเกมดูคะแนน</button>
+  <div class="results-screen" id="resultsScreen">
+    <span class="trophy" id="trophyEmoji">🏆</span>
+    <div class="result-title" id="resultTitle">ยอดเยี่ยม!</div>
+    <div class="result-score">คะแนน <span id="finalScore">0</span> / <span id="totalQ">0</span></div>
+    <div class="result-sub" id="bestStreakEl"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="replay-btn" onclick="restartGame()">🎵 เล่นอีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const ALL_Q = [
+  { movie:"The Little Mermaid", song:"Part of Your World", emoji:"🐚", lyric:"สิ่งอัศจรรย์เก็บไว้มากมายเพียงใด" },
+  { movie:"The Little Mermaid", song:"Part of Your World", emoji:"🐚", lyric:"อยากเอนอุ่นกายแนบทรายวับวาม" },
+  { movie:"The Little Mermaid", song:"Part of Your World", emoji:"🐚", lyric:"แต่ใครสนเรื่องแค่นี้ไม่เพียงพอ" },
+  { movie:"The Little Mermaid", song:"Under the Sea", emoji:"🐠", lyric:"ไม่มีใครมาจับทอดเรา เอามีดสับงับกินไม่เก๋" },
+  { movie:"The Little Mermaid", song:"Under the Sea", emoji:"🐠", lyric:"แสนจะเย็นชื่นฉ่ำเช้าจนเย็นค่ำ จงเชื่อคำอย่าเหวง" },
+  { movie:"The Little Mermaid", song:"Kiss the Girl", emoji:"💋", lyric:"แค่ทำเพียงมอบรอยจูบ" },
+  { movie:"The Little Mermaid", song:"Kiss the Girl", emoji:"💋", lyric:"ทำเป็นเมิน ดูๆเหมือนเขาจะเขิน" },
+  { movie:"The Lion King", song:"Circle of Life", emoji:"🦁", lyric:"มากมายเพียงไร ที่ต้องเรียน ที่ต้องรู้" },
+  { movie:"The Lion King", song:"Can You Feel the Love Tonight", emoji:"🌅", lyric:"ปลดปล่อยใจเหนือเวลา" },
+  { movie:"The Lion King", song:"Hakuna Matata", emoji:"🐗", lyric:"สนุกให้ทุกข์จางไป" },
+  { movie:"The Lion King", song:"I Just Can't Wait to Be King", emoji:"👑", lyric:"จะฝึกตัวเองให้เขาเกรงกลัว" },
+  { movie:"Frozen", song:"Let It Go", emoji:"❄️", lyric:"ฉีกกฎซ้ำ ๆ เลือกทำสิ่งใด อย่างใจ" },
+  { movie:"Frozen", song:"Let It Go", emoji:"❄️", lyric:"ไม่ขอคิดหวนคืนไป ความหลังไม่อาจคืนมา" },
+  { movie:"Frozen", song:"Do You Want to Build a Snowman?", emoji:"⛄", lyric:"เราเคยเป็นเพื่อนที่แสนดี วันนี้ก็เปลี่ยน" },
+  { movie:"Frozen", song:"Do You Want to Build a Snowman?", emoji:"⛄", lyric:"จะเคียงข้างทุกเวลา เปิดมาได้ไหม" },
+  { movie:"Frozen", song:"Love Is an Open Door", emoji:"🚪", lyric:"แค่เจอเธอเหมือนเจอคู่ใจ" },
+  { movie:"Frozen", song:"For the First Time in Forever", emoji:"🎊", lyric:"ก็รู้ดีว่าออกจะเพ้อเจ้อ ว่าอาจได้เจอรักแท้" },
+  { movie:"Frozen", song:"For the First Time in Forever", emoji:"🎊", lyric:"จะได้เต้นทั้งคืนสักที" },
+  { movie:"Beauty and the Beast", song:"Beauty and the Beast", emoji:"🌹", lyric:"จากตำนานครั้งเก่า เปรียบเรื่องราวทั้งสอง" },
+  { movie:"Beauty and the Beast", song:"Beauty and the Beast", emoji:"🌹", lyric:"แปลกที่ยังจริงแท้ และแน่นอนทุกอย่าง" },
+  { movie:"Beauty and the Beast", song:"Belle", emoji:"📚", lyric:"แค่ฟังชื่อเธอ ก็รู้ว่างามล้ำเพียงไหน" },
+  { movie:"Beauty and the Beast", song:"Belle", emoji:"📚", lyric:"ดูไปแล้วมันช่างแสนเศร้า เธอเข้ากับเราไม่ได้" },
+  { movie:"Beauty and the Beast", song:"Be Our Guest", emoji:"🍽️", lyric:"ไม่ต้องนั่งลุ้นคุณวางใจได้" },
+  { movie:"Beauty and the Beast", song:"Be Our Guest", emoji:"🍽️", lyric:"เชิญเลยนะโปรดอย่ารอแค่คุณขอก็คือคำสั่ง" },
+  { movie:"Aladdin", song:"A Whole New World", emoji:"🪔", lyric:"ตื่นตาเย้ายวนแปลกไม่เคยเจอ" },
+  { movie:"Aladdin", song:"A Whole New World", emoji:"🪔", lyric:"งามหยาดเยิ้มเกินจะเอ่ย เกินเฉลยเพียงแต่ถ้อยคำ" },
+  { movie:"Aladdin", song:"Friend Like Me", emoji:"🧞", lyric:"ลองดูในคอลัมน์เอ อย่าพลาดลองคอลัมน์บี" },
+  { movie:"Aladdin", song:"Friend Like Me", emoji:"🧞", lyric:"ความปราถนาเรียงรายมากมายร้อยพัน" },
+  { movie:"Aladdin", song:"Arabian Nights", emoji:"🌙", lyric:"ไม่ว่าเวลาไหนรุมร้อนจนสุดใจ" },
+  { movie:"Moana", song:"How Far I'll Go", emoji:"🌊", lyric:"รู้ดีทุกคน ล้วนแต่มีสิ่งที่เหมาะสม" },
+  { movie:"Moana", song:"How Far I'll Go", emoji:"🌊", lyric:"ที่ที่ใจฝันเพ้อ เฝ้าแต่คอยชะเง้อ" },
+  { movie:"Moana", song:"You're Welcome", emoji:"🌺", lyric:"เรื่องมันง่ายดาย ไม่วุ่นวาย ไม่ต้องห่วง" },
+  { movie:"Moana", song:"Shiny", emoji:"💎", lyric:"ไม่ต่างอะไรที่สร้างร่างกายเป็นศิลปะ" },
+  { movie:"Tangled", song:"I See the Light", emoji:"🏮", lyric:"ภาพที่มองมันช่างดูบิดเบือน ไม่เหมือนเรื่องจริงที่เป็น" },
+  { movie:"Tangled", song:"I See the Light", emoji:"🏮", lyric:"แล้วทันใดสิ่งทั้งหลายไม่เหมือนเดิม" },
+  { movie:"Tangled", song:"When Will My Life Begin?", emoji:"🌻", lyric:"จะแต่งเติมสีสวยงามไว้โชว์ในแกลอรี่" },
+  { movie:"Tangled", song:"When Will My Life Begin?", emoji:"🌻", lyric:"จะอ่านหนังสือซ้ำอีกก็ไม่ได้รีบได้ร้อน" },
+  { movie:"Tangled", song:"I've Got a Dream", emoji:"🎸", lyric:"อาจมีนิ้วเท้าเกินไปหน่อย อีกคอหอยพอกจมูกบาน" },
+  { movie:"Encanto", song:"We Don't Talk About Bruno", emoji:"🦋", lyric:"ล่วงรู้ฝันข้างใน ชอบหลอนให้เรากลัว" },
+  { movie:"Encanto", song:"Surface Pressure", emoji:"💪", lyric:"จุดหักที่เลวร้าย เป็นฟางเส้นสุดท้าย" },
+  { movie:"Encanto", song:"Surface Pressure", emoji:"💪", lyric:"ฉันคือใครถ้าแม้มันเกินแบกไหว" },
+  { movie:"Encanto", song:"What Else Can I Do?", emoji:"🌸", lyric:"ฝึกเดินเหินท่วงท่าเกินเทียบทัน" },
+  { movie:"Encanto", song:"What Else Can I Do?", emoji:"🌸", lyric:"ก็แค่ปล่อยให้มันเป็น ไม่ต้องเครียดต้องเค้น" },
+  { movie:"Encanto", song:"Waiting on a Miracle", emoji:"🕯️", lyric:"อีกนานไหม ที่ฉันต้องทนเก็บและซ่อนเร้น" },
+  { movie:"Encanto", song:"Waiting on a Miracle", emoji:"🕯️", lyric:"ไหนล่ะพรเหมือนที่ให้เมื่อก่อนนั้นทุกเวลา" },
+  { movie:"Mulan", song:"Reflection", emoji:"🌸", lyric:"บทบาทนี้ไม่ใช่ตัวของเรานี่นา" },
+  { movie:"Mulan", song:"Reflection", emoji:"🌸", lyric:"ดวงใจไม่อาจซ่อนงำ" },
+  { movie:"Mulan", song:"I'll Make a Man Out of You", emoji:"⚔️", lyric:"ดังเพลิงที่สุมจนรุ่มร้อนราวไฟป่า" },
+  { movie:"Mulan", song:"I'll Make a Man Out of You", emoji:"⚔️", lyric:"หากว่าเกินกำลัง ก็เลิกดีกว่า" },
+  { movie:"Mulan", song:"A Girl Worth Fighting For", emoji:"🏮", lyric:"ความงามอยู่ตรงอาหารอยู่ตรงอาหารที่เขาทำ" },
+  { movie:"Cinderella", song:"A Dream Is a Wish Your Heart Makes", emoji:"👠", lyric:"หากเธอเจ็บช้ำดวงใจสุดร้าวราน" },
+  { movie:"Cinderella", song:"A Dream Is a Wish Your Heart Makes", emoji:"👠", lyric:"ทุกสิ่งที่เธอหวังพลันสมใจ" },
+  { movie:"Cinderella", song:"Bibbidi-Bobbidi-Boo", emoji:"🪄", lyric:"ซาลากาดู ลาเมชิกกาบู" },
+  { movie:"Cinderella", song:"Bibbidi-Bobbidi-Boo", emoji:"🪄", lyric:"ลองดูกันซิว่าตอนนี้เป็นอะไร" },
+  { movie:"Pocahontas", song:"Colors of the Wind", emoji:"🍂", lyric:"ทุกแดนดินใหญ่ไพศาล" },
+  { movie:"Pocahontas", song:"Colors of the Wind", emoji:"🍂", lyric:"วันไหนท่านพร้อมจะเดินตามในรอยเท้าใหม่ จะพบพานกับสิ่งงดงามไม่อาจเคยเจอ" },
+  { movie:"Pocahontas", song:"Just Around the Riverbend", emoji:"🌿", lyric:"ดั่งเหมือนมีมนต์สะกดจิตใจ ให้ล่องลอยไปไกลกว่าเคยเป็น" },
+  { movie:"Hercules", song:"Go the Distance", emoji:"⚡", lyric:"จะมุ่งหน้าออกไป ความตั้งใจนั้นเกินตัว" },
+  { movie:"Hercules", song:"Zero to Hero", emoji:"🏛️", lyric:"หนึ่งในการประลองผู้คนเรียกร้อง ว่าต้องเป็นเขา" },
+  { movie:"Tarzan", song:"You'll Be in My Heart", emoji:"🦍", lyric:"จะเก็บรักไว้คู่ดินและฟ้าชั่วกาล" },
+  { movie:"The Princess and the Frog", song:"Almost There", emoji:"🌟", lyric:"ไม่มีทางอะไรจะขวางฉันได้" },
+  { movie:"The Princess and the Frog", song:"Almost There", emoji:"🌟", lyric:"ใครจะว่าฉันนั้นมัวเพ้อเจ้อ ก็ไม่สนใจ" },
+  { movie:"The Princess and the Frog", song:"Friends on the Other Side", emoji:"🐊", lyric:"แต่แล้วถึงวันหนึ่งชะตาพาไป สิ่งที่ฝันใฝ่ สิ่งไหนที่อยากจะเห็นเป็นจริงได้" },
+  { movie:"The Princess and the Frog", song:"Friends on the Other Side", emoji:"🐊", lyric:"ข้ามีเวทมนตร์ ข้ามีพลัง แสนสุดล้ำที่ยังไม่เคยใช้" },
+  { movie:"Brave", song:"Touch The Sky", emoji:"🏹", lyric:"ล่องลอยลมท้าทายดั่งใจ" },
+  { movie:"Sleeping Beauty", song:"Once Upon a Dream", emoji:"🌿", lyric:"หากพบเธออีกครั้ง เธอฉันคงชื่นชู" },
+  { movie:"Snow White and the Seven Dwarfs", song:"Someday My Prince Will Come", emoji:"🍎", lyric:"ฝันใดคงเป็นดังใจเรา" },
+  { movie:"Snow White and the Seven Dwarfs", song:"Heigh-Ho", emoji:"⛏️", lyric:"ก็ไม่รู้ทำไมทนขุดขุดขุด ไม่เคยได้หยุดสักที" },
+  { movie:"Coco", song:"Remember Me", emoji:"🎸", lyric:"แม้ว่าเราต้องเอ่ยคำลา" },
+  { movie:"Frozen 2", song:"Into the Unknown", emoji:"🌌", lyric:"ให้รับอีกก็ไม่ไหว จะยังไม่กล้ามันจะเสื่ยงไหม" },
+  { movie:"Frozen 2", song:"Show Yourself", emoji:"🌊", lyric:"นั่นเธอใช่ไหม ที่ตัวฉันนั้นเฝ้าคอยแต่ตามหา" },
+  { movie:"Toy Story", song:"You've Got A Friend In Me", emoji:"🧸", lyric:"แม้เส้นทางที่ นายเดินไปมันไม่สวยดังหวัง" },
+  { movie:"The Little Mermaid", song:"Poor Unfortunate Souls", emoji:"🧜🏻‍♀️", lyric:"ก็มีคนร้องเรียนหนาหู แต่ดูแล้วเหมือนแม่พระยิ่งใหญ่" },
+  { movie:"Hercules", song:"I Won't Say", emoji:"💪", lyric:"รับมานะเออ แน่ะดูยิ้มเธอรักเขา" },
+  { movie:"Tangled", song:"Mother Knows Best", emoji:"🤱🏻", lyric:"ชุดก็ดูพร่องๆ ท่าจ๋องๆหย็องกรอด" },
+  { movie:"Mulan", song:"Honor to Us All", emoji:"🫖", lyric:"หนุ่มตามเจ้าคงไม่ต้องแถมฟรี" },
+  { movie:"Enchanted", song:"Happy Working Song", emoji:"🕊️", lyric:"ช่างสนุกสนานไปด้วยกัน เธอกับฉันมาลาล่าลำล้ำลา" },
+  { movie:"Enchanted", song:"That's How You Know", emoji:"🕊️", lyric:"รักกันต้องบอกให้ได้รู้ให้มั่นใจ ว่ารักแท้จริง" },
+  { movie:"Mulan 2", song:"Like Other Girls", emoji:"🫖", lyric:"ทำตามใจเราอย่างใครต่อใคร... ได้เต็มที่" },
+  { movie:"Enchanted", song:"True Love's Kiss", emoji:"🕊️", lyric:"งามล้ำใครที่เคยได้ผ่านสายตา เธอสร้างมา เพื่อร้องเพลงคู่ร่วมกัน" },
+];
+
+function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+let questions = [];
+let current = 0, score = 0, streak = 0, bestStreak = 0, answered = false;
+
+function init() {
+  questions = shuffle(ALL_Q);
+  current = 0; score = 0; streak = 0; bestStreak = 0; answered = false;
+  document.getElementById('scoreDisplay').textContent = 0;
+  document.getElementById('streakDisplay').textContent = 0;
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('gameCard').style.display = 'block';
+  document.getElementById('endBtn').style.display = 'block';
+  loadQuestion();
+}
+
+function getRandomChoices(q) {
+  const correct = `${q.song} (${q.movie})`;
+  const pool = [...new Set(
+    ALL_Q
+      .filter(x => !(x.song === q.song && x.movie === q.movie))
+      .map(x => `${x.song} (${x.movie})`)
+  )];
+  const wrong = shuffle(pool).slice(0, 3);
+  return shuffle([correct, ...wrong]);
+}
+
+function loadQuestion() {
+  answered = false;
+  if (current >= questions.length) { showResults(); return; }
+  const q = questions[current];
+  document.getElementById('questionNum').textContent = `คำถามที่ ${current + 1}`;
+  document.getElementById('qNumDisplay').textContent = current + 1;
+  document.getElementById('totalQuestions').textContent = questions.length;
+  document.getElementById('progressInfo').textContent = `เหลืออีก ${questions.length - current - 1} ข้อ`;
+  document.getElementById('movieBadge').innerHTML = `🎵 เนื้อเพลงจากเรื่องอะไร?`;
+  document.getElementById('lyricsBox').textContent = q.lyric;
+
+  const shuffled = getRandomChoices(q);
+  const keys = ['A','B','C','D'];
+  const box = document.getElementById('choices');
+  box.innerHTML = '';
+  shuffled.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-key">${keys[i]}</span> ${c}`;
+    btn.onclick = () => checkAnswer(c, btn, q);
+    box.appendChild(btn);
+  });
+
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+
+  const card = document.getElementById('gameCard');
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = 'cardIn 0.5s ease both';
+}
+
+function checkAnswer(choice, btn, q) {
+  if (answered) return;
+  answered = true;
+  const isRight = choice.startsWith(q.song + ' (');
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    const txt = b.querySelector('.choice-key').nextSibling.textContent.trim();
+    if (txt.startsWith(q.song + ' (')) b.classList.add('correct');
+    else if (b === btn) b.classList.add('wrong');
+    else b.classList.add('dimmed');
+  });
+  if (isRight) {
+    score++; streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    document.getElementById('scoreDisplay').textContent = score;
+    document.getElementById('streakDisplay').textContent = streak;
+    document.getElementById('feedbackText').textContent = pick(['ถูกต้อง! 🌟','เยี่ยมมาก! ✨','สุดยอด! 🎉','Perfect! 💫','ใช่เลย! 🎵','Amazing! 🏆']);
+    document.getElementById('feedbackText').className = 'feedback-text correct-txt';
+    document.getElementById('feedbackDetail').textContent = `✅ ${q.song} (${q.movie})`;
+    spawnParticles();
+  } else {
+    streak = 0;
+    document.getElementById('streakDisplay').textContent = 0;
+    document.getElementById('feedbackText').textContent = pick(['ผิดแล้วนะ 😢','ไม่ใช่อ่ะ 😅','เกือบแล้ว! 🤏','Oops! 🙈']);
+    document.getElementById('feedbackText').className = 'feedback-text wrong-txt';
+    document.getElementById('feedbackDetail').textContent = `คำตอบที่ถูก: ${q.song} (${q.movie})`;
+  }
+  document.getElementById('feedback').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() { current++; loadQuestion(); }
+
+function showResults() {
+  document.getElementById('gameCard').style.display = 'none';
+  document.getElementById('endBtn').style.display = 'none';
+  const rs = document.getElementById('resultsScreen');
+  rs.classList.add('show');
+  const played = current;
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('totalQ').textContent = played;
+  document.getElementById('bestStreakEl').textContent = `🔥 Best Streak: ${bestStreak}`;
+  const pct = played > 0 ? score / played : 0;
+  let trophy, title, msg;
+  if (pct >= 0.9)      { trophy='👑'; title='ราชาแห่งดิสนี่!'; msg='คุณรู้จักทุกเพลงดิสนี่เลย แฟนตัวจริง! 🌟'; }
+  else if (pct >= 0.7) { trophy='🏆'; title='ยอดเยี่ยมมาก!';  msg='เก่งมากเลย! รู้จักดิสนี่ดีมากๆ ✨'; }
+  else if (pct >= 0.5) { trophy='⭐'; title='ดีมากเลย!';       msg='ไม่เลว! ดูหนังดิสนี่เพิ่มแล้วกลับมาลองใหม่นะ 🎵'; }
+  else                 { trophy='🐣'; title='เพิ่งเริ่มต้น!';  msg='ยังพอมีหวัง! ลองดูหนังดิสนี่ให้เยอะขึ้นนะ 💪'; }
+  document.getElementById('trophyEmoji').textContent = trophy;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+  for (let i = 0; i < 20; i++) setTimeout(spawnParticles, i * 120);
+}
+
+function restartGame() { init(); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+function spawnParticles() {
+  const emojis = ['⭐','✨','🌟','💫','🎵','🎶','💛','🌈'];
+  const cx = window.innerWidth/2, cy = window.innerHeight/2;
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const angle = (Math.PI*2*i/8)+Math.random()*.5, dist = 80+Math.random()*120;
+    p.style.left = cx+'px'; p.style.top = cy+'px';
+    p.style.setProperty('--tx', Math.cos(angle)*dist+'px');
+    p.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+    p.style.animationDelay = Math.random()*.3+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 1500);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (answered) {
+    if (e.key==='Enter'||e.key===' ') { if(document.getElementById('nextBtn').classList.contains('show')) nextQuestion(); }
+    return;
+  }
+  const map={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
+  const idx=map[e.key.toLowerCase()];
+  if(idx!==undefined){const btns=document.querySelectorAll('.choice-btn');if(btns[idx])btns[idx].click();}
+});
+
+// Starfield
+const starsEl = document.getElementById('stars');
+for(let i=0;i<120;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=Math.random()*2.5+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+  starsEl.appendChild(s);
+}
+const spEmojis=['✨','⭐','💫','🌟','🎵','🎶'];
+setInterval(()=>{
+  const sp=document.createElement('div'); sp.className='sparkle';
+  sp.textContent=spEmojis[Math.floor(Math.random()*spEmojis.length)];
+  sp.style.left=Math.random()*100+'vw';
+  sp.style.animationDuration=(5+Math.random()*5)+'s';
+  document.body.appendChild(sp); setTimeout(()=>sp.remove(),10000);
+},800);
+
+init();
+</script>
+</body>
+</html>
